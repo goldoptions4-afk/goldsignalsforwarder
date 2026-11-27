@@ -20,6 +20,8 @@ RAY_GOLD_URL = os.environ.get("RAY_GOLD_URL", "https://web-production-f54d0.up.r
 WHATSAPP_URL = os.environ.get("WHATSAPP_URL", "https://web-production-6cec8d.up.railway.app")
 # Second WhatsApp sender (new number, new group). Leave empty to disable.
 WHATSAPP_URL_2 = os.environ.get("WHATSAPP_URL_2", "").rstrip("/")
+# Third WhatsApp sender (another number/group). Leave empty to disable.
+WHATSAPP_URL_3 = os.environ.get("WHATSAPP_URL_3", "").rstrip("/")
 
 # ─────────────────────────────────────────────
 # RAYGOLDSIGNALS — send signal to MT5
@@ -70,12 +72,15 @@ async def send_to_whatsapp(message, group=None, image_url=None, video_url=None,
         logger.error(f"❌ WhatsApp send error [{url}]: {e}")
 
 async def send_to_all_whatsapp(message, image_url=None, video_url=None, voice_url=None, exclude=None):
-    """Broadcast to BOTH WhatsApp services (number 1 and, if set, number 2)."""
+    """Broadcast to ALL WhatsApp services (number 1 and, if set, numbers 2 and 3)."""
     await send_to_whatsapp(message, image_url=image_url, video_url=video_url,
                            voice_url=voice_url, exclude=exclude, base_url=WHATSAPP_URL)
     if WHATSAPP_URL_2:
         await send_to_whatsapp(message, image_url=image_url, video_url=video_url,
                                voice_url=voice_url, exclude=exclude, base_url=WHATSAPP_URL_2)
+    if WHATSAPP_URL_3:
+        await send_to_whatsapp(message, image_url=image_url, video_url=video_url,
+                               voice_url=voice_url, exclude=exclude, base_url=WHATSAPP_URL_3)
 
 # ─────────────────────────────────────────────
 # IMAGE HOSTING — uploads chart bytes to RayGoldSignals so WhatsApp's
